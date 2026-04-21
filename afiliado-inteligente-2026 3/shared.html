@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coleção Compartilhada | Afiliado Inteligente</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-brand">
+      <img src="./logo-afiliado-inteligente.png" alt="Afiliado Inteligente" class="header-logo" onerror="this.style.display='none'">
+      <h2 id="shared-title">Coleção Compartilhada</h2>
+    </div>
+  </header>
+
+  <div class="sticky-top">
+    <div class="progress-container"><div class="progress-bg"><div class="progress-fill" id="pb"></div></div></div>
+    <div class="stats">
+      <div><span>Progresso</span><b id="s-perc">0%</b></div>
+      <div><span>Tenho</span><b id="s-total">0</b></div>
+      <div><span>Faltam</span><b id="s-miss">980</b></div>
+      <div><span>Repetidas</span><b id="s-rep">0</b></div>
+    </div>
+  </div>
+
+  <div class="filters-shell">
+    <button class="filters-nav left" type="button" onclick="scrollFilters(-220)" aria-label="Voltar bandeiras">‹</button>
+    <div class="filter-scroll" id="filters"><div class="f-item active" onclick="setFilter('all', this)"><span>🌎</span>Tudo</div></div>
+    <button class="filters-nav right" type="button" onclick="scrollFilters(220)" aria-label="Avançar bandeiras">›</button>
+  </div>
+  <div class="grid" id="grid"></div>
+
+  <div class="sidebar active" style="left:0; position:relative; width:min(680px, calc(100vw - 24px)); height:auto; margin:16px auto;">
+    <h3>Ranking dos colecionadores</h3>
+    <div id="leaderboard" class="sync-info-text">Carregando ranking...</div>
+    <hr class="sep">
+    <p class="sync-info-text">Para usar o sistema com sua própria conta, entre no <a href="./login.html" style="color:#ffd600">login</a>.</p>
+  </div>
+
+  <script src="./script.js"></script>
+  <script>
+    window.SHARED_MODE = true;
+  </script>
+</body>
+</html>

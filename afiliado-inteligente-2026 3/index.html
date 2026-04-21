@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gerenciador de Figurinhas 2026 Afiliado Inteligente</title>
+  <meta name="title" content="Gerenciador de Figurinhas 2026 Afiliado Inteligente">
+  <meta name="description" content="Controle seu álbum 2026 e direcione vendas com botões de afiliado das lojas de figurinhas.">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+
+<div class="sidebar" id="sidebar">
+  <div class="logo-box">
+    <img src="./logo-afiliado-inteligente.png" alt="Afiliado Inteligente" class="logo-img" onerror="this.style.display='none'">
+  </div>
+
+  <h3>Como Usar</h3>
+  <ul class="info-list">
+    <li><b>Toque:</b> soma 1 figurinha</li>
+    <li><b>Segurar (0.6s):</b> remove 1</li>
+    <li><b>Cliente volta depois:</b> o progresso fica salvo neste navegador</li>
+  </ul>
+
+  <hr class="sep">
+
+  <h3>Links de Afiliado</h3>
+  <div class="login-box hidden" id="affiliate-editor">
+    <input type="url" id="shop1-input" placeholder="Link afiliado Shopee">
+    <input type="url" id="shop2-input" placeholder="Link afiliado Mercado Livre">
+    <input type="url" id="shop3-input" placeholder="Link afiliado Loja Extra">
+    <button class="btn-action" style="background: var(--secondary);" onclick="saveAffiliateLinks()">Salvar Links das Lojas</button>
+    <button class="btn-action" style="background:#555;" onclick="clearAffiliateLinks()">Limpar Links das Lojas</button>
+  </div>
+  <div class="sync-badge" id="affiliate-editor-locked">
+    <b>Área protegida</b>
+    <span>Os links afiliados ficam ocultos para o cliente final.</span>
+  </div>
+
+  <hr class="sep">
+
+  <h3>Minha Conta</h3>
+  <div id="auth-section">
+    <div class="login-box">
+      <div class="auth-switch">
+        <button class="auth-tab active" type="button" id="tab-login" onclick="showAuthMode('login')">Entrar</button>
+        <button class="auth-tab" type="button" id="tab-register" onclick="showAuthMode('register')">Cadastrar</button>
+      </div>
+
+      <div id="login-form">
+        <input type="email" id="log-email" placeholder="Seu e-mail">
+        <input type="password" id="log-pass" placeholder="Senha">
+        <button class="btn-action" onclick="handleLogin()">Entrar</button>
+        <div class="sync-info-text" id="auth-help-text">Entre com seu e-mail e senha para continuar seu checklist depois.</div>
+      </div>
+
+      <div id="register-form" class="hidden">
+        <input type="text" id="register-name" placeholder="Seu nome">
+        <input type="email" id="register-email" placeholder="Seu e-mail">
+        <input type="password" id="register-pass" placeholder="Crie uma senha">
+        <input type="password" id="register-pass-confirm" placeholder="Repita a senha">
+        <button class="btn-action" onclick="handleRegister()">Criar Cadastro</button>
+        <div class="sync-info-text">Cadastre-se para salvar seu progresso e voltar depois.</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="user-logged" style="display:none">
+    <div class="sync-badge">
+      <b>✓ LOGADO COMO:</b>
+      <span id="user-email-display"></span>
+    </div>
+    <button class="btn-action" style="background:var(--secondary);" onclick="toggleAffiliateEditor(true)">Editar Links Afiliados</button>
+    <button class="btn-action" style="background:#c62828;" onclick="logout()">Sair da Conta</button>
+  </div>
+
+  <hr class="sep">
+
+  <h3>Ferramentas</h3>
+  <button class="btn-action" onclick="openExport()">Exportar p/ WhatsApp</button>
+  <button class="btn-action" style="background: var(--secondary);" onclick="resetCollection()">Limpar Checklist</button>
+
+  <hr class="sep">
+
+  <h3>Temas</h3>
+  <div class="theme-selector">
+    <div class="t-btn" style="background:#071a34" onclick="changeTheme('darkblue')"></div>
+    <div class="t-btn" style="background:#0f2d57" onclick="changeTheme('blue')"></div>
+    <div class="t-btn" style="background:#02101f" onclick="changeTheme('midnight')"></div>
+  </div>
+</div>
+
+<header>
+  <div class="menu-btn" onclick="toggleMenu()">☰</div>
+  <div class="header-brand">
+    <img src="./logo-afiliado-inteligente.png" alt="Afiliado Inteligente" class="header-logo" onerror="this.style.display='none'">
+    <h2>Gerenciador de Figurinhas 2026 Afiliado Inteligente</h2>
+  </div>
+</header>
+
+<div class="sticky-top">
+  <div class="progress-container">
+    <div class="progress-bg"><div class="progress-fill" id="pb"></div></div>
+  </div>
+  <div class="stats">
+    <div><span>Progresso</span><b id="s-perc">0%</b></div>
+    <div><span>Tenho</span><b id="s-total">0</b></div>
+    <div><span>Faltam</span><b id="s-miss">980</b></div>
+    <div><span>Repetidas</span><b id="s-rep">0</b></div>
+  </div>
+</div>
+
+<a href="#" id="affiliate-bar-1" class="affiliate-bar">🛒 Ofertas de figurinhas na Shopee</a>
+<a href="#" id="affiliate-bar-2" class="affiliate-bar">🛒 Promos figurinhas no Mercado Livre</a>
+<a href="#" id="affiliate-bar-3" class="affiliate-bar">🛒 Comprar figurinhas em loja parceira</a>
+
+<div class="filters-shell">
+  <button class="filters-nav left" type="button" onclick="scrollFilters(-220)" aria-label="Voltar bandeiras">‹</button>
+  <div class="filter-scroll" id="filters">
+    <div class="f-item active" onclick="setFilter('all', this)"><span>🌎</span>Tudo</div>
+  </div>
+  <button class="filters-nav right" type="button" onclick="scrollFilters(220)" aria-label="Avançar bandeiras">›</button>
+</div>
+
+<div class="grid" id="grid"></div>
+
+<div class="help-footer">Dica: <b>Toque</b> p/ somar e <b>Segure</b> p/ subtrair figurinhas.</div>
+
+<div id="exportModal" class="modal">
+  <div class="modal-content">
+    <h3 style="margin:0 0 10px 0;">Exportar Lista</h3>
+    <select id="exp-type" class="modal-select">
+      <option value="missing">Faltantes</option>
+      <option value="repeated">Repetidas</option>
+    </select>
+    <select id="exp-range" class="modal-select"></select>
+    <textarea id="export-text" class="export-area" readonly></textarea>
+    <button class="btn-action" onclick="copyExport()">Copiar p/ WhatsApp</button>
+    <button class="btn-action" style="background:#555" onclick="closeExport()">Fechar</button>
+  </div>
+</div>
+
+<script src="./script.js"></script>
+</body>
+</html>

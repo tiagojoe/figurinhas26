@@ -1,0 +1,13 @@
+{
+  "name": "afiliado-inteligente-2026",
+  "private": true,
+  "scripts": {
+    "build": "npm run build:frontend && npm run build:backend",
+    "build:frontend": "tsc -p tsconfig.json",
+    "build:backend": "tsc -p tsconfig.server.json",
+    "typecheck": "npm run typecheck:frontend && npm run typecheck:backend",
+    "typecheck:frontend": "tsc -p tsconfig.json --noEmit",
+    "typecheck:backend": "tsc -p tsconfig.server.json --noEmit",
+    "start": "node dist/server.js"
+  }
+}

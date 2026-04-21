@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login | Gerenciador 2026</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="sidebar active" style="left:0; position:relative; width:min(420px, calc(100vw - 24px)); height:auto; margin:40px auto;">
+    <div class="logo-box">
+      <img src="./logo-afiliado-inteligente.png" alt="Afiliado Inteligente" class="logo-img" onerror="this.style.display='none'">
+    </div>
+    <h3>Entrar no Gerenciador</h3>
+    <div class="login-box">
+      <input type="email" id="email" placeholder="Seu e-mail">
+      <input type="password" id="password" placeholder="Senha">
+      <button class="btn-action" onclick="doLogin()">Entrar</button>
+      <div id="error" class="sync-info-text"></div>
+    </div>
+  </div>
+  <script>
+    async function doLogin() {
+      const response = await fetch('./api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value,
+          mode: 'user'
+        })
+      });
+      const data = await response.json();
+      if (!data.ok) {
+        document.getElementById('error').textContent = data.error || 'Falha no login';
+        return;
+      }
+      location.href = './app.html';
+    }
+  </script>
+</body>
+</html>

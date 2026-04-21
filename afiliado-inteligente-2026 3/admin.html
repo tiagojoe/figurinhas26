@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | Afiliado Inteligente</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="sidebar active" style="left:0; position:relative; width:min(720px, calc(100vw - 24px)); height:auto; margin:20px auto;">
+    <h3>Painel do Dono</h3>
+    <div id="admin-login" class="login-box">
+      <input type="email" id="admin-email" placeholder="E-mail admin">
+      <input type="password" id="admin-password" placeholder="Senha admin">
+      <button class="btn-action" onclick="adminLogin()">Entrar como admin</button>
+      <div id="admin-error" class="sync-info-text"></div>
+    </div>
+
+    <div id="admin-panel" class="hidden">
+      <div class="login-box">
+        <h3>Criar usuário liberado por você</h3>
+        <input type="email" id="new-user-email" placeholder="E-mail do cliente">
+        <input type="password" id="new-user-password" placeholder="Senha inicial do cliente">
+        <button class="btn-action" onclick="createUser()">Criar usuário</button>
+      </div>
+
+      <div class="login-box">
+        <h3>Links afiliados</h3>
+        <input type="url" id="admin-shop1" placeholder="Link Shopee">
+        <input type="url" id="admin-shop2" placeholder="Link Mercado Livre">
+        <input type="url" id="admin-shop3" placeholder="Link Loja extra">
+        <button class="btn-action" style="background: var(--secondary);" onclick="saveLinks()">Salvar links</button>
+      </div>
+
+      <div class="login-box">
+        <h3>Usuários</h3>
+        <div id="user-list" class="sync-info-text">Carregando...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function adminLogin() {
+      const response = await fetch('./api/login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          email: document.getElementById('admin-email').value,
+          password: document.getElementById('admin-password').value,
+          mode: 'admin'
+        })
+      });
+      const data = await response.json();
+      if (!data.ok) {
+        document.getElementById('admin-error').textContent = data.error || 'Falha';
+        return;
+      }
+      document.getElementById('admin-login').classList.add('hidden');
+      document.getElementById('admin-panel').classList.remove('hidden');
+      loadUsers();
+      loadLinks();
+    }
+
+    async function createUser() {
+      const response = await fetch('./api/admin-users', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          email: document.getElementById('new-user-email').value,
+          password: document.getElementById('new-user-password').value,
+          is_active: true
+        })
+      });
+      const data = await response.json();
+      alert(data.ok ? 'Usuário criado.' : (data.error || 'Falha'));
+      if (data.ok) loadUsers();
+    }
+
+    async function loadUsers() {
+      const response = await fetch('./api/admin-users');
+      const data = await response.json();
+      if (!data.ok) return;
+      document.getElementById('user-list').innerHTML = data.users.map(user =>
+        `<div style="padding:8px 0;border-bottom:1px solid #29476e;">
+          <b>${user.email}</b><br>
+          Status: ${Number(user.is_active) ? 'Liberado' : 'Bloqueado'}
+          <button class="btn-action" style="margin-top:8px;background:${Number(user.is_active) ? '#c62828' : '#1565c0'}" onclick="toggleUser(${user.id}, ${Number(user.is_active) ? 0 : 1})">
+            ${Number(user.is_active) ? 'Bloquear' : 'Liberar'}
+          </button>
+        </div>`
+      ).join('');
+    }
+
+    async function toggleUser(id, isActive) {
+      const response = await fetch('./api/admin-user-status', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({id, is_active: isActive})
+      });
+      const data = await response.json();
+      if (data.ok) loadUsers();
+    }
+
+    async function loadLinks() {
+      const response = await fetch('./api/affiliate-links');
+      const data = await response.json();
+      if (!data.ok) return;
+      document.getElementById('admin-shop1').value = data.links.shop1_url || '';
+      document.getElementById('admin-shop2').value = data.links.shop2_url || '';
+      document.getElementById('admin-shop3').value = data.links.shop3_url || '';
+    }
+
+    async function saveLinks() {
+      const response = await fetch('./api/affiliate-links', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({
+          shop1_url: document.getElementById('admin-shop1').value,
+          shop2_url: document.getElementById('admin-shop2').value,
+          shop3_url: document.getElementById('admin-shop3').value
+        })
+      });
+      const data = await response.json();
+      alert(data.ok ? 'Links salvos.' : (data.error || 'Falha'));
+    }
+  </script>
+</body>
+</html>

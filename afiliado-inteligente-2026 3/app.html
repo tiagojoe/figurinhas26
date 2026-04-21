@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Gerenciador de Figurinhas 2026 Afiliado Inteligente</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="overlay" id="overlay" onclick="toggleMenu()"></div>
+<div class="sidebar" id="sidebar">
+  <div class="logo-box">
+    <img src="./logo-afiliado-inteligente.png" alt="Afiliado Inteligente" class="logo-img" onerror="this.style.display='none'">
+  </div>
+  <h3>Minha Conta</h3>
+  <div class="sync-badge"><b>Usuário</b><span id="user-email-display"></span></div>
+  <button class="btn-action" style="background:#c62828;" onclick="logout()">Sair</button>
+  <hr class="sep">
+  <h3>Meu Perfil Público</h3>
+  <div class="login-box">
+    <input type="text" id="display-name" placeholder="Nome público">
+    <input type="text" id="public-slug" placeholder="slug-publico">
+    <button class="btn-action" style="background: var(--secondary);" onclick="saveProfile()">Salvar perfil público</button>
+    <button class="btn-action" onclick="copyShareLink()">Copiar link da minha coleção</button>
+    <div id="share-link-box" class="sync-info-text"></div>
+  </div>
+  <hr class="sep">
+  <h3>Ferramentas</h3>
+  <button class="btn-action" onclick="openExport()">Exportar p/ WhatsApp</button>
+</div>
+
+<header>
+  <div class="menu-btn" onclick="toggleMenu()">☰</div>
+  <div class="header-brand">
+    <img src="./logo-afiliado-inteligente.png" alt="Afiliado Inteligente" class="header-logo" onerror="this.style.display='none'">
+    <h2>Gerenciador de Figurinhas 2026 Afiliado Inteligente</h2>
+  </div>
+</header>
+
+<div class="sticky-top">
+  <div class="progress-container"><div class="progress-bg"><div class="progress-fill" id="pb"></div></div></div>
+  <div class="stats">
+    <div><span>Progresso</span><b id="s-perc">0%</b></div>
+    <div><span>Tenho</span><b id="s-total">0</b></div>
+    <div><span>Faltam</span><b id="s-miss">980</b></div>
+    <div><span>Repetidas</span><b id="s-rep">0</b></div>
+  </div>
+</div>
+
+<a href="#" id="affiliate-bar-1" class="affiliate-bar">🛒 Ofertas de figurinhas na Shopee</a>
+<a href="#" id="affiliate-bar-2" class="affiliate-bar">🛒 Promos figurinhas no Mercado Livre</a>
+<a href="#" id="affiliate-bar-3" class="affiliate-bar">🛒 Comprar figurinhas em loja parceira</a>
+
+<div class="filters-shell">
+  <button class="filters-nav left" type="button" onclick="scrollFilters(-220)" aria-label="Voltar bandeiras">‹</button>
+  <div class="filter-scroll" id="filters"><div class="f-item active" onclick="setFilter('all', this)"><span>🌎</span>Tudo</div></div>
+  <button class="filters-nav right" type="button" onclick="scrollFilters(220)" aria-label="Avançar bandeiras">›</button>
+</div>
+<div class="grid" id="grid"></div>
+<div class="help-footer">Dica: <b>Toque</b> p/ somar e <b>Segure</b> p/ subtrair figurinhas.</div>
+
+<div id="exportModal" class="modal">
+  <div class="modal-content">
+    <h3 style="margin:0 0 10px 0;">Exportar Lista</h3>
+    <select id="exp-type" class="modal-select">
+      <option value="missing">Faltantes</option>
+      <option value="repeated">Repetidas</option>
+    </select>
+    <select id="exp-range" class="modal-select"></select>
+    <textarea id="export-text" class="export-area" readonly></textarea>
+    <button class="btn-action" onclick="copyExport()">Copiar p/ WhatsApp</button>
+    <button class="btn-action" style="background:#555" onclick="closeExport()">Fechar</button>
+  </div>
+</div>
+
+<script src="./script.js"></script>
+<script>
+window.API_MODE = 'backend';
+async function saveProfile() {
+  const response = await fetch('./api/profile', {
+    method: 'POST',
+    headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      display_name: document.getElementById('display-name').value,
+      public_slug: document.getElementById('public-slug').value,
+      allow_public_ranking: true
+    })
+  });
+  const data = await response.json();
+  if (!data.ok) {
+    alert(data.error || 'Falha ao salvar perfil.');
+    return;
+  }
+  document.getElementById('public-slug').value = data.profile.public_slug;
+  document.getElementById('share-link-box').textContent = `${location.origin}${location.pathname.replace('app.html', 'shared.html')}?slug=${data.profile.public_slug}`;
+  alert('Perfil público salvo.');
+}
+
+async function copyShareLink() {
+  const response = await fetch('./api/profile');
+  const data = await response.json();
+  if (!data.ok) return;
+  const slug = data.profile.public_slug || `colecionador-${data.profile.id || ''}`;
+  const url = `${location.origin}${location.pathname.replace('app.html', 'shared.html')}?slug=${slug}`;
+  await navigator.clipboard.writeText(url);
+  document.getElementById('share-link-box').textContent = url;
+  alert('Link copiado.');
+}
+
+(async function preloadProfile() {
+  const response = await fetch('./api/profile');
+  const data = await response.json();
+  if (!data.ok) return;
+  document.getElementById('display-name').value = data.profile.display_name || '';
+  document.getElementById('public-slug').value = data.profile.public_slug || '';
+  if (data.profile.public_slug) {
+    document.getElementById('share-link-box').textContent = `${location.origin}${location.pathname.replace('app.html', 'shared.html')}?slug=${data.profile.public_slug}`;
+  }
+})();
+</script>
+</body>
+</html>
